@@ -1,3 +1,5 @@
+//! Local server, no Vercel needed. Run it with `cargo dev`.
+
 use std::net::SocketAddr;
 
 use rust_api_starter_kit::{build_router, config::Config, state::AppState, telemetry};

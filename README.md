@@ -36,7 +36,7 @@ An API-only starter built with [Axum](https://github.com/tokio-rs/axum), [SQLx](
 4. Start the API:
 
    ```bash
-   cargo run
+   cargo dev
    ```
 
 5. Open <http://127.0.0.1:3000/>. It redirects to Swagger UI.
@@ -97,6 +97,7 @@ Errors always look like this:
 
 Notes:
 
+- Keep `api/index.rs` the only binary target. With a second one, the builder may deploy it instead, and requests hang with empty logs.
 - The [Vercel Rust runtime](https://vercel.com/docs/functions/runtimes/rust) is in Beta.
 - `vercel.json` pins the function region to `cle1`. Change it to the region closest to your database.
 - Migrations never run on startup.
@@ -122,7 +123,7 @@ cargo sqlx prepare -- --all-targets
 
 ```
 api/index.rs        Vercel entry point
-src/main.rs         Local server
+examples/server.rs  Local server (`cargo dev`)
 src/lib.rs          Router and OpenAPI document
 src/features/       One folder per feature
 src/middleware/     Request ID, CORS, security headers

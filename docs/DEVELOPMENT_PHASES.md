@@ -11,7 +11,6 @@ rust-api-starter-kit/
 ├── api/index.rs            # Vercel entry point
 ├── src/
 │   ├── lib.rs              # build_router(state), OpenAPI document
-│   ├── main.rs             # local server
 │   ├── config.rs
 │   ├── state.rs
 │   ├── error.rs            # one error shape
@@ -23,6 +22,7 @@ rust-api-starter-kit/
 │       ├── users/
 │       ├── projects/
 │       └── dashboard/
+├── examples/server.rs      # local server
 ├── migrations/
 ├── tests/
 ├── .sqlx/                  # offline query metadata, committed
@@ -98,7 +98,7 @@ Not yet timed on a fresh machine.
 
 | Command | Purpose |
 |---|---|
-| `cargo run` | Start the API on `http://127.0.0.1:3000` |
+| `cargo dev` | Start the API on `http://127.0.0.1:3000` |
 | `cargo test` | Run tests that need no database |
 | `cargo test -- --include-ignored` | Run all tests; set `DATABASE_URL` to a **non-production** direct URL, because each database test creates a temporary database |
 | `cargo fmt` / `cargo clippy --all-targets -- -D warnings` | Format and lint |
