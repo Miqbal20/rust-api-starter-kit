@@ -1,0 +1,4 @@
+# Build from the committed .sqlx metadata, so compiling never needs a database.
+# `cargo sqlx prepare` overrides this to refresh the metadata.
+[env]
+SQLX_OFFLINE = "true"

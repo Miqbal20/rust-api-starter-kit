@@ -1,0 +1,114 @@
+use axum::{
+    Router,
+    body::{Body, to_bytes},
+    http::{HeaderValue, Method, Request, Response, StatusCode, header},
+};
+use rust_api_starter_kit::{build_router, config::Config, state::AppState};
+use serde_json::Value;
+use tower::ServiceExt;
+
+fn app() -> Router {
+    let config = Config {
+        database_url: "postgresql://user:password@127.0.0.1:1/none".into(),
+        cors_allowed_origins: vec![HeaderValue::from_static("https://app.example.com")],
+    };
+    build_router(AppState::new(&config).expect("valid url"))
+}
+
+async fn send(method: Method, path: &str, origin: Option<&str>) -> Response<Body> {
+    let mut request = Request::builder().method(method).uri(path);
+    if let Some(origin) = origin {
+        request = request.header(header::ORIGIN, origin);
+    }
+    let request = request.body(Body::empty()).expect("request");
+    app().oneshot(request).await.expect("response")
+}
+
+async fn get(path: &str) -> Response<Body> {
+    send(Method::GET, path, None).await
+}
+
+async fn json(response: Response<Body>) -> Value {
+    let bytes = to_bytes(response.into_body(), 1024 * 1024)
+        .await
+        .expect("body");
+    serde_json::from_slice(&bytes).expect("json")
+}
+
+#[tokio::test]
+async fn health_does_not_need_the_database() {
+    assert_eq!(get("/health").await.status(), StatusCode::OK);
+}
+
+#[tokio::test]
+async fn root_redirects_to_the_docs() {
+    let response = get("/").await;
+    assert_eq!(response.status(), StatusCode::TEMPORARY_REDIRECT);
+    assert_eq!(response.headers()[header::LOCATION], "/docs/");
+}
+
+#[tokio::test]
+async fn readiness_fails_when_the_database_is_unreachable() {
+    let response = get("/health/ready").await;
+    assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(json(response).await["error"]["code"], "unavailable");
+}
+
+#[tokio::test]
+async fn unknown_path_returns_the_error_shape_with_the_request_id() {
+    let response = get("/nope").await;
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    let header = response.headers()["x-request-id"]
+        .to_str()
+        .expect("ascii")
+        .to_owned();
+    let body = json(response).await;
+    assert_eq!(body["error"]["code"], "not_found");
+    assert_eq!(body["error"]["request_id"], header.as_str());
+}
+
+#[tokio::test]
+async fn wrong_method_returns_the_error_shape() {
+    let response = send(Method::POST, "/health", None).await;
+    assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
+    assert_eq!(json(response).await["error"]["code"], "method_not_allowed");
+}
+
+#[tokio::test]
+async fn cors_preflight_allows_only_configured_origins() {
+    let allowed = |response: &Response<Body>| {
+        response
+            .headers()
+            .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+            .cloned()
+    };
+    let preflight = |origin| send(Method::OPTIONS, "/health", Some(origin));
+
+    let listed = preflight("https://app.example.com").await;
+    assert_eq!(
+        allowed(&listed),
+        Some(HeaderValue::from_static("https://app.example.com"))
+    );
+
+    let unlisted = preflight("https://evil.example").await;
+    assert_eq!(allowed(&unlisted), None);
+}
+
+#[tokio::test]
+async fn security_headers_are_set() {
+    let response = get("/health").await;
+    for name in [
+        header::CONTENT_SECURITY_POLICY,
+        header::X_CONTENT_TYPE_OPTIONS,
+        header::X_FRAME_OPTIONS,
+    ] {
+        assert!(response.headers().contains_key(&name), "missing {name}");
+    }
+}
+
+#[tokio::test]
+async fn openapi_document_and_swagger_ui_are_served() {
+    let spec = json(get("/api/openapi.json").await).await;
+    assert!(spec["paths"]["/health/ready"]["get"].is_object());
+    assert_eq!(get("/docs/").await.status(), StatusCode::OK);
+}
