@@ -60,11 +60,11 @@ Verified locally. The CI workflow has not run yet; it runs on the first pull req
 
 ## Phase 2: Authentication and RBAC
 
-- [ ] Register, login, logout, me (AU-1 to AU-7)
-- [ ] Bearer token extractor and OpenAPI security scheme
-- [ ] Login attempt limit (AU-8)
-- [ ] Permission extractor (RB-1, RB-2, RB-6)
-- [ ] Admin user list and role change (RB-3 to RB-5, RB-7)
+- [x] Register, login, logout, me (AU-1 to AU-7)
+- [x] Bearer token extractor and OpenAPI security scheme
+- [x] Login attempt limit (AU-8)
+- [x] Permission extractor (RB-1, RB-2, RB-6)
+- [x] Admin user list and role change (RB-3 to RB-5, RB-7)
 
 **Exit criteria:** integration tests cover success and failure for register, login, logout, expired token, rate limit, `403` for a `user` on admin endpoints, and demoting the last admin.
 
@@ -95,7 +95,8 @@ Verified locally. The CI workflow has not run yet; it runs on the first pull req
 | Command | Purpose |
 |---|---|
 | `cargo run` | Start the API on `http://127.0.0.1:3000` |
-| `cargo test` | Run tests (no database needed) |
+| `cargo test` | Run tests that need no database |
+| `cargo test -- --include-ignored` | Run all tests; set `DATABASE_URL` to a **non-production** direct URL, because each database test creates a temporary database |
 | `cargo fmt` / `cargo clippy --all-targets -- -D warnings` | Format and lint |
 | `sqlx migrate run` | Apply migrations; set `DATABASE_URL` to the **direct** URL first |
 | `cargo sqlx prepare` | Refresh `.sqlx` after changing a query |
@@ -108,6 +109,14 @@ Verified locally. The CI workflow has not run yet; it runs on the first pull req
 | `DATABASE_URL_DIRECT` | Migrations | Local only | Direct connection |
 | `CORS_ALLOWED_ORIGINS` | App | No | Comma-separated frontend origins |
 | `RUST_LOG` | App | No | Log level |
+
+## First Admin
+
+Register through the API, then run this against the database:
+
+```sql
+UPDATE users SET role = 'admin' WHERE lower(email) = lower('you@example.com');
+```
 
 ## Definition of Done
 

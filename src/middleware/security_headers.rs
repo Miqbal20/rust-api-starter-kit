@@ -17,6 +17,7 @@ pub fn apply(router: Router<AppState>) -> Router<AppState> {
         (header::X_FRAME_OPTIONS, "DENY"),
         (header::REFERRER_POLICY, "strict-origin-when-cross-origin"),
         (header::STRICT_TRANSPORT_SECURITY, "max-age=31536000"),
+        (header::CACHE_CONTROL, "no-store"),
     ]
     .into_iter()
     .fold(router, |router, (name, value): (HeaderName, _)| {
