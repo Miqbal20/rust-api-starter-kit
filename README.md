@@ -39,7 +39,7 @@ An API-only starter built with [Axum](https://github.com/tokio-rs/axum), [SQLx](
    cargo dev
    ```
 
-5. Open <http://127.0.0.1:3000/>. It redirects to Swagger UI.
+5. Open <http://127.0.0.1:3000/>. It shows a landing page that links to Swagger UI at `/docs/`.
 
 To call protected endpoints in Swagger UI, register or log in, copy `token` from the response, click **Authorize** and paste it.
 

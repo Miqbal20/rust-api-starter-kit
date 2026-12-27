@@ -7,7 +7,7 @@ pub mod pagination;
 pub mod state;
 pub mod telemetry;
 
-use axum::{Router, extract::DefaultBodyLimit, response::Redirect, routing::get};
+use axum::{Router, extract::DefaultBodyLimit, response::Html, routing::get};
 use state::AppState;
 use utoipa::{
     Modify, OpenApi,
@@ -52,7 +52,7 @@ pub fn build_router(state: AppState) -> Router {
         .split_for_parts();
 
     let router = router
-        .route("/", get(|| async { Redirect::temporary("/docs/") }))
+        .route("/", get(|| async { Html(include_str!("landing.html")) }))
         .merge(SwaggerUi::new("/docs").url("/api/openapi.json", openapi))
         .fallback(error::not_found)
         .method_not_allowed_fallback(error::method_not_allowed)
