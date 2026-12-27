@@ -8,9 +8,9 @@ Deployment is done by the project owner; development phases are verified locally
 
 ```
 rust-api-starter-kit/
-├── api/index.rs            # Vercel entry point
 ├── src/
 │   ├── lib.rs              # build_router(state), OpenAPI document
+│   ├── main.rs             # Vercel entry point
 │   ├── config.rs
 │   ├── state.rs
 │   ├── error.rs            # one error shape
@@ -35,7 +35,7 @@ A feature with business logic holds `mod.rs` (routes), `handler.rs`, `service.rs
 
 ## Phase 0: Deploy Spike
 
-- [x] `vercel_runtime` entry point and `vercel.json` rewrite
+- [x] `vercel_runtime` entry point in `src/main.rs` with the Vercel `rust` preset
 - [x] `GET /health` through Axum
 - [x] Local server binary
 - [x] Neon connected through the pooled URL, with no prepared-statement errors

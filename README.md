@@ -97,7 +97,7 @@ Errors always look like this:
 
 Notes:
 
-- Keep `api/index.rs` the only binary target. With a second one, the builder may deploy it instead, and requests hang with empty logs.
+- `vercel.json` selects the `rust` preset, which deploys `src/main.rs` and sends every request to it. Keep the local server out of that file: a plain server there builds fine, but requests hang with empty logs.
 - The [Vercel Rust runtime](https://vercel.com/docs/functions/runtimes/rust) is in Beta.
 - `vercel.json` pins the function region to `cle1`. Change it to the region closest to your database.
 - Migrations never run on startup.
@@ -122,7 +122,7 @@ cargo sqlx prepare -- --all-targets
 ## Project Layout
 
 ```
-api/index.rs        Vercel entry point
+src/main.rs         Vercel entry point
 examples/server.rs  Local server (`cargo dev`)
 src/lib.rs          Router and OpenAPI document
 src/features/       One folder per feature
