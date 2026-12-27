@@ -134,7 +134,7 @@ Every new Rust API repeats the same setup: routing, configuration, database, mig
 | Area | Choice | Reason |
 |---|---|---|
 | Hosting | Vercel, Rust runtime (`vercel_runtime` 2.4+) | Target platform |
-| Framework | Axum 0.8 in one function; `vercel.json` rewrites all paths to it | Same pattern as the official Axum example |
+| Framework | Axum 0.8 in one function at `src/main.rs`, using the Vercel `rust` preset | The preset routes every path to it |
 | Database | PostgreSQL on Neon | Managed, has connection pooling |
 | Data access | SQLx 0.9 with migrations and offline query metadata | Checked SQL, no ORM |
 | Auth | Opaque bearer tokens stored as sessions, not JWT | Works across origins and for non-browser clients; instant revocation |
@@ -156,7 +156,7 @@ Every new Rust API repeats the same setup: routing, configuration, database, mig
 | Type | Item | Mitigation |
 |---|---|---|
 | Risk | Beta runtime may change | Commit `Cargo.lock`; the Vercel adapter is thin and a local server binary exists |
-| Assumption | The build works on Vercel with the extra local binary and vendored Swagger UI | Verify at first deploy |
+| Assumption | The vendored Swagger UI builds on Vercel | Verify at deploy |
 | Risk | Anyone can lock a known email out for 15 minutes by failing five logins | Accepted for v1; add an IP-based limit at the Vercel firewall if abused |
 | Risk | Registration reveals that an email is taken (`409`) | Accepted for v1; hiding it needs email verification |
 | Risk | Users far from `us-east-2` see high latency | Move database and region closer before real data exists |
