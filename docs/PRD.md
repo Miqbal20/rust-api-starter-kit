@@ -160,7 +160,7 @@ Every new Rust API repeats the same setup: routing, configuration, database, mig
 | Risk | Anyone can lock a known email out for 15 minutes by failing five logins | Accepted for v1; add an IP-based limit at the Vercel firewall if abused |
 | Risk | Registration reveals that an email is taken (`409`) | Accepted for v1; hiding it needs email verification |
 | Risk | Users far from `us-east-2` see high latency | Move database and region closer before real data exists |
-| Question | Should the CRUD entity be something other than "Projects"? | Decide before Phase 3 |
+| Decision | The CRUD example entity is "Projects" | Use it as the template for other modules |
 
 ## 12. Milestones
 

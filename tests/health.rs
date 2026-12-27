@@ -112,3 +112,25 @@ async fn openapi_document_and_swagger_ui_are_served() {
     assert!(spec["paths"]["/health/ready"]["get"].is_object());
     assert_eq!(get("/docs/").await.status(), StatusCode::OK);
 }
+
+#[tokio::test]
+async fn every_protected_endpoint_is_documented_as_protected() {
+    let spec = json(get("/api/openapi.json").await).await;
+    let public = ["/api/v1/auth/register", "/api/v1/auth/login"];
+    let mut operations = 0;
+    for (path, item) in spec["paths"].as_object().expect("paths") {
+        if !path.starts_with("/api/v1") {
+            continue;
+        }
+        for (method, operation) in item.as_object().expect("path item") {
+            operations += 1;
+            let protected = operation["security"][0]["bearer_token"].is_array();
+            assert_eq!(
+                protected,
+                !public.contains(&path.as_str()),
+                "{method} {path}"
+            );
+        }
+    }
+    assert_eq!(operations, 12);
+}

@@ -3,6 +3,7 @@ pub mod error;
 pub mod extract;
 pub mod features;
 pub mod middleware;
+pub mod pagination;
 pub mod state;
 pub mod telemetry;
 
@@ -16,7 +17,14 @@ use utoipa_axum::router::OpenApiRouter;
 use utoipa_swagger_ui::SwaggerUi;
 
 #[derive(OpenApi)]
-#[openapi(info(title = "Rust API Starter Kit"), modifiers(&BearerAuth))]
+#[openapi(
+    info(
+        title = "Rust API Starter Kit",
+        description = "Every error uses the `ErrorBody` shape. Any endpoint may also answer \
+                       `500` (`internal_error`) or `503` (`unavailable`)."
+    ),
+    modifiers(&BearerAuth)
+)]
 struct ApiDoc;
 
 struct BearerAuth;
@@ -39,6 +47,8 @@ pub fn build_router(state: AppState) -> Router {
         .merge(features::health::routes())
         .merge(features::auth::routes())
         .merge(features::users::routes())
+        .merge(features::projects::routes())
+        .merge(features::dashboard::routes())
         .split_for_parts();
 
     let router = router

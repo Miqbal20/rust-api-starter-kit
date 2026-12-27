@@ -14,6 +14,8 @@ use crate::middleware::request_id;
 pub enum AppError {
     #[error("{0}")]
     BadRequest(String),
+    #[error("request body is too large")]
+    PayloadTooLarge,
     #[error("some fields are invalid")]
     Validation(Vec<FieldError>),
     #[error("authentication is required")]
@@ -65,6 +67,7 @@ impl AppError {
     fn status_and_code(&self) -> (StatusCode, &'static str) {
         match self {
             Self::BadRequest(_) => (StatusCode::BAD_REQUEST, "bad_request"),
+            Self::PayloadTooLarge => (StatusCode::PAYLOAD_TOO_LARGE, "payload_too_large"),
             Self::Validation(_) => (StatusCode::UNPROCESSABLE_ENTITY, "validation_failed"),
             Self::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized"),
             Self::InvalidCredentials => (StatusCode::UNAUTHORIZED, "invalid_credentials"),

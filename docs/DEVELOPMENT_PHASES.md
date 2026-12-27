@@ -19,10 +19,10 @@ rust-api-starter-kit/
 │   ├── middleware/         # request id, CORS, security headers, (auth)
 │   └── features/
 │       ├── health/
-│       ├── auth/           # Phase 2
-│       ├── users/          # Phase 2
-│       ├── projects/       # Phase 3
-│       └── dashboard/      # Phase 4
+│       ├── auth/
+│       ├── users/
+│       ├── projects/
+│       └── dashboard/
 ├── migrations/
 ├── tests/
 ├── .sqlx/                  # offline query metadata, committed
@@ -70,25 +70,29 @@ Verified locally. The CI workflow has not run yet; it runs on the first pull req
 
 ## Phase 3: Projects CRUD
 
-- [ ] Repository and service, every query scoped by `user_id`
-- [ ] Endpoints with validation, permission checks, pagination, and OpenAPI annotations
+- [x] Repository and service, every query scoped by `user_id`
+- [x] Endpoints with validation, permission checks, pagination, and OpenAPI annotations
 
 **Exit criteria:** PR-1 to PR-4 pass, including a test where a second user gets `404` on read, update, and delete.
 
 ## Phase 4: Dashboard Summary (MVP)
 
-- [ ] `GET /api/v1/dashboard/summary` (DB-1)
+- [x] `GET /api/v1/dashboard/summary` (DB-1)
 
 **Exit criteria:** register → create project → summary → logout works against a deployed environment.
 
+Each step is covered by integration tests. Not yet verified on a deployment (owner).
+
 ## Phase 5: Starter Kit Readiness
 
-- [ ] Review the OpenAPI document for completeness
-- [ ] README: local setup, Vercel deploy, environment variables, adding a module
-- [ ] Expired session and old login attempt cleanup
-- [ ] Optional: status filter and name search (PR-5)
+- [x] Review the OpenAPI document for completeness
+- [x] README: local setup, Vercel deploy, environment variables, adding a module
+- [x] Expired session and old login attempt cleanup
+- [x] Optional: status filter and name search (PR-5)
 
 **Exit criteria:** a fresh clone reaches a running API in 15 minutes or less using only the README.
+
+Not yet timed on a fresh machine.
 
 ## Local Commands
 
