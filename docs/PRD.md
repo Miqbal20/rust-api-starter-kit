@@ -29,7 +29,7 @@ Every new Rust API repeats the same setup: routing, configuration, database, mig
 
 ## 4. Non-Goals (v1)
 
-- Any user interface (landing page, login page, dashboard screens). Swagger UI is the only HTML served.
+- Any user interface (landing page, login page, dashboard screens). The only HTML served is Swagger UI and a static landing page at `/`.
 - Email verification and password reset (needs an email provider)
 - OAuth / social login
 - Multi-tenancy, custom roles, and per-user permission overrides
@@ -108,7 +108,7 @@ Every new Rust API repeats the same setup: routing, configuration, database, mig
 
 | Method and path | Access |
 |---|---|
-| `GET /` (redirects to `/docs/`), `GET /docs/`, `GET /api/openapi.json` | Public |
+| `GET /` (static landing page), `GET /docs/`, `GET /api/openapi.json` | Public |
 | `GET /health`, `GET /health/ready` | Public |
 | `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | Public |
 | `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` | Signed in |

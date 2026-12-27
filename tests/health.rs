@@ -41,10 +41,18 @@ async fn health_does_not_need_the_database() {
 }
 
 #[tokio::test]
-async fn root_redirects_to_the_docs() {
+async fn root_serves_the_landing_page() {
     let response = get("/").await;
-    assert_eq!(response.status(), StatusCode::TEMPORARY_REDIRECT);
-    assert_eq!(response.headers()[header::LOCATION], "/docs/");
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(
+        response.headers()[header::CONTENT_TYPE],
+        "text/html; charset=utf-8"
+    );
+    let body = to_bytes(response.into_body(), 64 * 1024)
+        .await
+        .expect("body");
+    let page = std::str::from_utf8(&body).expect("utf-8");
+    assert!(page.contains(r#"href="/docs/""#));
 }
 
 #[tokio::test]
