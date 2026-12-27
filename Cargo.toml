@@ -3,7 +3,6 @@ name = "rust-api-starter-kit"
 version = "0.1.0"
 edition = "2024"
 publish = false
-default-run = "server"
 
 [dependencies]
 argon2 = "0.6"
@@ -31,15 +30,13 @@ vercel_runtime = { version = "2.4", features = ["axum"] }
 sqlx = { version = "0.9", default-features = false, features = ["migrate"] }
 tower = { version = "0.5", features = ["util"] }
 
-# Vercel Function entry point
+# The only binary, on purpose. The Vercel Rust builder deploys a `bin` target of
+# its own choosing, and a second one (such as a local server) can be picked
+# instead: the deployment then builds fine but never answers a request.
+# The local server is therefore an example: `cargo dev`.
 [[bin]]
 name = "index"
 path = "api/index.rs"
-
-# Local server, no Vercel needed
-[[bin]]
-name = "server"
-path = "src/main.rs"
 
 [profile.release]
 codegen-units = 1
