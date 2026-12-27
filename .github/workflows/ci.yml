@@ -32,4 +32,6 @@ jobs:
           PGPASSWORD: postgres
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
-      - run: cargo test --locked
+      - run: cargo test --locked -- --include-ignored
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres

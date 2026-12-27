@@ -55,7 +55,7 @@ Every new Rust API repeats the same setup: routing, configuration, database, mig
 ### Authentication
 | ID | Requirement | Priority |
 |---|---|---|
-| AU-1 | Register with name, email, and password (12–128 characters) | Must |
+| AU-1 | Register with name, email, and password (12–128 characters); returns a token, so the user is signed in | Must |
 | AU-2 | Email is unique, case-insensitive | Must |
 | AU-3 | Passwords are hashed with Argon2id | Must |
 | AU-4 | Login creates a server-side session and returns an opaque token, sent as `Authorization: Bearer <token>` | Must |
@@ -157,6 +157,8 @@ Every new Rust API repeats the same setup: routing, configuration, database, mig
 |---|---|---|
 | Risk | Beta runtime may change | Commit `Cargo.lock`; the Vercel adapter is thin and a local server binary exists |
 | Assumption | The build works on Vercel with the extra local binary and vendored Swagger UI | Verify at first deploy |
+| Risk | Anyone can lock a known email out for 15 minutes by failing five logins | Accepted for v1; add an IP-based limit at the Vercel firewall if abused |
+| Risk | Registration reveals that an email is taken (`409`) | Accepted for v1; hiding it needs email verification |
 | Risk | Users far from `us-east-2` see high latency | Move database and region closer before real data exists |
 | Question | Should the CRUD entity be something other than "Projects"? | Decide before Phase 3 |
 
