@@ -101,3 +101,29 @@ async fn sixth_attempt_is_blocked_even_with_the_right_password(db: PgPool) {
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
     assert_eq!(body["error"]["code"], "too_many_attempts");
 }
+
+#[sqlx::test]
+#[ignore = "needs a database"]
+async fn login_removes_expired_sessions_and_old_attempts(db: PgPool) {
+    register(&db, "ana@example.com").await;
+    for statement in [
+        "UPDATE sessions SET expires_at = now() - interval '1 minute'",
+        "INSERT INTO login_attempts (email, attempted_at)
+         VALUES ('old@example.com', now() - interval '1 hour')",
+    ] {
+        sqlx::query(statement).execute(&db).await.expect("prepare");
+    }
+
+    assert_eq!(
+        login(&db, "ana@example.com", PASSWORD).await.0,
+        StatusCode::OK
+    );
+
+    let left: (i64, i64) = sqlx::query_as(
+        "SELECT (SELECT count(*) FROM sessions), (SELECT count(*) FROM login_attempts)",
+    )
+    .fetch_one(&db)
+    .await
+    .expect("count");
+    assert_eq!(left, (1, 0));
+}

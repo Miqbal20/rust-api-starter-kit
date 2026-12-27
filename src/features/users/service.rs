@@ -5,11 +5,12 @@ use super::{
     dto::{PageQuery, Role, UserPage, UserResponse},
     repository,
 };
-use crate::error::AppError;
+use crate::{error::AppError, pagination};
 
 pub async fn list(db: &PgPool, query: PageQuery) -> Result<UserPage, AppError> {
-    let (page, per_page) = (query.page(), query.per_page());
-    let offset = i64::from(page - 1) * i64::from(per_page);
+    let page = pagination::page(query.page);
+    let per_page = pagination::per_page(query.per_page);
+    let offset = pagination::offset(page, per_page);
     Ok(UserPage {
         data: repository::list(db, per_page.into(), offset).await?,
         total: repository::count(db).await?,

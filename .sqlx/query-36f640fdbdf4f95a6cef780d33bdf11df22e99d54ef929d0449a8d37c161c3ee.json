@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM login_attempts WHERE attempted_at <= now() - interval '15 minutes'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "36f640fdbdf4f95a6cef780d33bdf11df22e99d54ef929d0449a8d37c161c3ee"
+}

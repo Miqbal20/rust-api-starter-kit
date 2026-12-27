@@ -57,7 +57,7 @@ pub trait Permission: Send {
 }
 
 /// A signed-in user that holds permission `P`. Anything not granted is denied.
-pub struct Require<P: Permission>(pub CurrentUser, PhantomData<P>);
+pub struct Require<P: Permission>(pub CurrentUser, pub PhantomData<P>);
 
 impl<P: Permission> FromRequestParts<AppState> for Require<P> {
     type Rejection = AppError;
@@ -86,6 +86,10 @@ macro_rules! permissions {
 }
 
 permissions! {
+    ProjectsRead => "projects.read",
+    ProjectsCreate => "projects.create",
+    ProjectsUpdate => "projects.update",
+    ProjectsDelete => "projects.delete",
     UsersRead => "users.read",
     UsersAssignRole => "users.assign_role",
 }

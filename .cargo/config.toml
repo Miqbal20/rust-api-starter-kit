@@ -2,3 +2,7 @@
 # `cargo sqlx prepare` overrides this to refresh the metadata.
 [env]
 SQLX_OFFLINE = "true"
+
+# Keep this table even though it is empty: the Vercel Rust builder reads
+# `build.target` and fails with "Cannot read properties of undefined" without it.
+[build]

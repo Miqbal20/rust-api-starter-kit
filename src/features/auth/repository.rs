@@ -129,3 +129,15 @@ pub async fn clear_attempts(db: &PgPool, email: &str) -> Result<(), sqlx::Error>
         .await?;
     Ok(())
 }
+
+/// Removes rows that no longer affect anything. There is no scheduler in a
+/// serverless deployment, so this runs after a successful login.
+pub async fn delete_stale(db: &PgPool) -> Result<(), sqlx::Error> {
+    sqlx::query!("DELETE FROM sessions WHERE expires_at <= now()")
+        .execute(db)
+        .await?;
+    sqlx::query!("DELETE FROM login_attempts WHERE attempted_at <= now() - interval '15 minutes'")
+        .execute(db)
+        .await?;
+    Ok(())
+}

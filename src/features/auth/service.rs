@@ -52,6 +52,10 @@ pub async fn login(db: &PgPool, input: LoginRequest) -> Result<AuthResponse, App
     };
 
     repository::clear_attempts(db, &input.email).await?;
+    // Housekeeping must never fail a valid login.
+    if let Err(error) = repository::delete_stale(db).await {
+        tracing::warn!(%error, "cleanup of stale rows failed");
+    }
     open_session(db, user.id).await
 }
 

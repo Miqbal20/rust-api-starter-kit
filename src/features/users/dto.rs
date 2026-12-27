@@ -12,16 +12,6 @@ pub struct PageQuery {
     pub per_page: Option<u32>,
 }
 
-impl PageQuery {
-    pub fn page(&self) -> u32 {
-        self.page.unwrap_or(1).max(1)
-    }
-
-    pub fn per_page(&self) -> u32 {
-        self.per_page.unwrap_or(20).clamp(1, 100)
-    }
-}
-
 #[derive(Serialize, ToSchema)]
 pub struct UserResponse {
     pub id: Uuid,
